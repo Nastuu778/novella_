@@ -1,0 +1,9 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/">
+        <file alias="main.qml">qml/main.qml</file>
+        <file alias="MainMenu.qml">qml/MainMenu.qml</file>
+        <file alias="SettingsView.qml">qml/SettingsView.qml</file>
+        <file alias="GameScene.qml">qml/GameScene.qml</file>
+    </qresource>
+</RCC>
