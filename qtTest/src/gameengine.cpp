@@ -99,7 +99,7 @@ void GameEngine::loadStoryStructure()
     s2_1.dialogues.append(DialogueLine{"Мария", "Давай я заглажу свою вину!"});
     s2_1.dialogues.append(DialogueLine{"Мария", "У меня дома есть корм намного вкуснее этого."});
     s2_1.dialogues.append(DialogueLine{"Светящийся кот", "Подождите, я еще не дал своего согласия... Ой!"});
-    s2_1.dialogues.append(DialogueLine{"СИСТЕМА", "MINIGAME:click_cat"}); // Заглушка мини-игры
+    s2_1.dialogues.append(DialogueLine{"СИСТЕМА", "MINIGAME:click_cat"});
     s2_1.dialogues.append(DialogueLine{"Рассказчик", "Не дав коту договорить, Мария бережно, но решительно подхватила его на руки и, прижав к себе, чтобы согреть, быстро зашагала в сторону своего дома."});
     s2_1.dialogues.append(DialogueLine{"Рассказчик", "Котик лишь растерянно моргал, пытаясь освоиться в новом положении. Ему пришлось скрыть своё сияние, чтобы не привлекать внимание."});
     ch2.scenes.append(s2_1);
@@ -150,7 +150,7 @@ void GameEngine::loadStoryStructure()
     s3_1.dialogues.append(DialogueLine{"Мария", "Нет конечно! С родителями. Они заботятся и опекают меня...."});
     s3_1.dialogues.append(DialogueLine{"Рассказчик", "Лицо Марии резко изменилось после этих слов. А блестящие глаза потухли."});
     s3_1.dialogues.append(DialogueLine{"Мария", "Ладно, я пойду принесу тебе корм, о котором говорила."});
-    s3_1.dialogues.append(DialogueLine{"СИСТЕМА", "MINIGAME:choose_food"}); // Заглушка выбора корма
+    s3_1.dialogues.append(DialogueLine{"СИСТЕМА", "MINIGAME:choose_food"});
     s3_1.dialogues.append(DialogueLine{"Мария", "Вот твоё угощение!"});
     s3_1.dialogues.append(DialogueLine{"Рассказчик", "Кот, облизнувшись, начал поглощать корм с невероятной скоростью."});
     s3_1.dialogues.append(DialogueLine{"Рассказчик", "Мария же в это время поглаживала кота по спинке с улыбкой на лице."});
@@ -193,10 +193,10 @@ void GameEngine::loadStoryStructure()
     s3_3.dialogues.append(DialogueLine{"Мария", "Погоди минутку!"});
     s3_3.dialogues.append(DialogueLine{"Рассказчик", "Мария сняла со своих волос резинку."});
     s3_3.dialogues.append(DialogueLine{"Мария", "Вот держи! Это мой подарок для тебя. Будешь вспоминать обо мне, когда тебе будет грустно."});
-    s3_3.dialogues.append(DialogueLine{"СИСТЕМА", "MINIGAME:take_rubber"}); // Заглушка мини-игры
+    s3_3.dialogues.append(DialogueLine{"СИСТЕМА", "MINIGAME:take_rubber"});
     s3_3.dialogues.append(DialogueLine{"Рассказчик", "Черныш был в восторге, хоть и не подавал виду. Он надел эту резиночку себе на лапку, ему она отлично подошла."});
     s3_3.dialogues.append(DialogueLine{"Рассказчик", "После такого у него тоже появилось желание сделать Марии подарок."});
-    s3_3.dialogues.append(DialogueLine{"СИСТЕМА", "CHOICE:Подарить падающую звезду:Подарить созвездие"}); // Выбор концовки!
+    s3_3.dialogues.append(DialogueLine{"СИСТЕМА", "CHOICE:Подарить падающую звезду:Подарить созвездие"});
     s3_3.dialogues.append(DialogueLine{"Черныш", "Мария, в память о нашей встрече я тоже подарю тебе подарок, только сейчас у меня не настолько высокое звание, чтобы такое сделать."});
     s3_3.dialogues.append(DialogueLine{"Мария", "Ого. Звучит интригующе! А что это?"});
     s3_3.dialogues.append(DialogueLine{"Черныш", "Это секрет! Подожди немного, через пару лет я вернусь."});
@@ -216,18 +216,8 @@ void GameEngine::loadStoryStructure()
     s4_1.dialogues.append(DialogueLine{"Рассказчик", "К тому времени Мария уже не могла самостоятельно ходить, поэтому почти всё своё время проводила в постели."});
     s4_1.dialogues.append(DialogueLine{"Рассказчик", "Всё ей казалось скучным и серым, пока она не увидела..."});
 
-    if (m_endingChoice == 1)
-    {
-        s4_1.dialogues.append(DialogueLine{"Рассказчик", "...яркую падающую звезду, пронзающую ночное небо!"});
-    }
-    else if (m_endingChoice == 2)
-    {
-        s4_1.dialogues.append(DialogueLine{"Рассказчик", "...новое созвездие в форме улыбающейся девочки с котом!"});
-    }
-    else
-    {
-        s4_1.dialogues.append(DialogueLine{"Рассказчик", "...что-то яркое в ночном небе."});
-    }
+    // Специальная метка - текст будет подставлен динамически в updateCurrentDialogue()
+    s4_1.dialogues.append(DialogueLine{"СИСТЕМА", "ENDING_CHOICE"});
 
     s4_1.dialogues.append(DialogueLine{"Рассказчик", "Она почувствовала как близко она находится к этим звёздам. И её счастью не было предела."});
     s4_1.dialogues.append(DialogueLine{"Рассказчик", "Она уже хотела встать с кровати и подбежать к окну, как тут почувствовала, как что-то маленькое прыгнуло ей на кровать."});
@@ -235,9 +225,10 @@ void GameEngine::loadStoryStructure()
     ch4.scenes.append(s4_1);
     m_chapters.append(ch4);
 
-    m_currentChapterIndex = 0;
-    m_currentSceneIndex = 0;
-    loadScene(0);
+    // НЕ загружаем сцену автоматически - это будет сделано отдельно
+    // m_currentChapterIndex = 0;
+    // m_currentSceneIndex = 0;
+    // loadScene(0);
 }
 
 void GameEngine::loadScene(int sceneIndex, int startLine)
@@ -270,6 +261,29 @@ void GameEngine::updateCurrentDialogue()
     {
         QString text = m_dialogueLines[m_currentLineIndex].text;
 
+        // Обработка выбора концовки - динамическая подстановка текста
+        if (text == "ENDING_CHOICE")
+        {
+            if (m_endingChoice == 1)
+            {
+                m_currentSpeaker = "Рассказчик";
+                m_currentDialogue = "...яркую падающую звезду, пронзающую ночное небо!";
+            }
+            else if (m_endingChoice == 2)
+            {
+                m_currentSpeaker = "Рассказчик";
+                m_currentDialogue = "...новое созвездие в форме улыбающейся девочки с котом!";
+            }
+            else
+            {
+                m_currentSpeaker = "Рассказчик";
+                m_currentDialogue = "...что-то яркое в ночном небе.";
+            }
+            emit currentSpeakerChanged();
+            emit currentDialogueChanged();
+            return;
+        }
+
         if (text.startsWith("CHOICE:"))
         {
             QStringList options = text.mid(7).split(":");
@@ -279,7 +293,7 @@ void GameEngine::updateCurrentDialogue()
 
         if (text.startsWith("MINIGAME:"))
         {
-            m_currentSpeaker = "МИНИ-ИГРА";
+            m_currentSpeaker = "🎮 МИНИ-ИГРА";
             m_currentDialogue = "Здесь будет мини-игра. Нажмите в любом месте чтобы продолжить...";
             emit currentSpeakerChanged();
             emit currentDialogueChanged();
@@ -302,6 +316,21 @@ void GameEngine::triggerChoice(const QString &opt1, const QString &opt2)
 {
     m_choiceOption1 = opt1;
     m_choiceOption2 = opt2;
+
+    // Определяем вопрос в зависимости от типа выбора
+    if (opt1.contains("звезду") || opt1.contains("созвездие"))
+    {
+        m_choiceQuestion = "Что подарить Марии?";
+    }
+    else if (opt1.contains("Корм"))
+    {
+        m_choiceQuestion = "Какой корм выбрать?";
+    }
+    else
+    {
+        m_choiceQuestion = "Что сделает Мария?";
+    }
+
     m_choiceVisible = true;
     emit choiceVisibleChanged();
 }
@@ -331,6 +360,7 @@ void GameEngine::startNewGame()
     m_endingChoice = 0;
     m_currentChapterIndex = 0;
     m_currentSceneIndex = 0;
+    loadStoryStructure();
     loadScene(0);
     m_gameState = "playing";
     emit gameStateChanged();
@@ -442,11 +472,10 @@ void GameEngine::nextDialogue()
         }
     }
 
-    // Если висит выбор
+    // Если висит выбор - НЕЛЬЗЯ продолжить без выбора!
     if (m_choiceVisible)
     {
-        makeChoice(1);
-        return;
+        return; // Просто игнорируем клик
     }
 
     if (m_currentLineIndex < m_dialogueLines.size() - 1)
@@ -476,5 +505,22 @@ void GameEngine::nextDialogue()
             emit currentSpeakerChanged();
             emit currentDialogueChanged();
         }
+    }
+}
+
+void GameEngine::deleteSave(int saveIndex)
+{
+    if (saveIndex < 0 || saveIndex >= m_savesList.size())
+        return;
+
+    QVariantMap saveInfo = m_savesList[saveIndex].toMap();
+    QString filename = saveInfo["filename"].toString();
+
+    QFile file("saves/" + filename);
+    if (file.exists())
+    {
+        file.remove();
+        qDebug() << "Save deleted:" << filename;
+        checkForSaves();
     }
 }

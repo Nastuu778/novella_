@@ -24,6 +24,7 @@ class GameEngine : public QObject
     Q_PROPERTY(bool choiceVisible READ choiceVisible NOTIFY choiceVisibleChanged)
     Q_PROPERTY(QString choiceOption1 READ choiceOption1 NOTIFY choiceVisibleChanged)
     Q_PROPERTY(QString choiceOption2 READ choiceOption2 NOTIFY choiceVisibleChanged)
+    Q_PROPERTY(QString choiceQuestion READ choiceQuestion NOTIFY choiceVisibleChanged)
     Q_PROPERTY(QVariantList savesList READ savesList NOTIFY savesListChanged)
 
 public:
@@ -41,6 +42,7 @@ public:
     bool choiceVisible() const { return m_choiceVisible; }
     QString choiceOption1() const { return m_choiceOption1; }
     QString choiceOption2() const { return m_choiceOption2; }
+    QString choiceQuestion() const { return m_choiceQuestion; }
     QVariantList savesList() const { return m_savesList; }
 
 public slots:
@@ -55,6 +57,7 @@ public slots:
     void saveGame();
     void makeChoice(int optionIndex);
     void showLoadScreen();
+    void deleteSave(int saveIndex);
 
 signals:
     void hasSavesChanged();
@@ -84,6 +87,7 @@ private:
     bool m_choiceVisible = false;
     QString m_choiceOption1 = "";
     QString m_choiceOption2 = "";
+    QString m_choiceQuestion = "";
 
     QVariantList m_savesList;
 

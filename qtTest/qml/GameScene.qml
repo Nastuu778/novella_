@@ -185,7 +185,7 @@ Item {
         id: choicePanel
         anchors.centerIn: parent
         width: 400
-        height: 150
+        height: 180
         color: "#16213e"
         border.color: "#e94560"
         border.width: 3
@@ -199,11 +199,14 @@ Item {
             width: parent.width - 40
 
             Text {
-                text: "Что сделает Мария?"
+                text: gameEngine.choiceQuestion
                 color: "white"
                 font.pixelSize: 18
                 font.bold: true
                 anchors.horizontalCenter: parent.horizontalCenter
+                wrapMode: Text.WordWrap
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
             }
 
             Button {

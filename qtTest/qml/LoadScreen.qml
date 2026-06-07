@@ -47,42 +47,115 @@ Item {
     }
 
     ListView {
+        id: savesListView
         anchors.centerIn: parent
-        width: 600
+        width: 700
         height: 400
         model: gameEngine.savesList
         spacing: 15
 
         delegate: Rectangle {
-            width: 600
+            id: saveDelegate
+            width: 700
             height: 80
             color: "#16213e"
             border.color: "#e94560"
             border.width: 2
             radius: 10
 
-            Column {
+            Row {
                 anchors.centerIn: parent
-                spacing: 5
+                spacing: 20
+                width: parent.width - 40
 
-                Text {
-                    text: "Глава " + modelData.chapter + " - " + modelData.chapterTitle
-                    color: "white"
-                    font.pixelSize: 18
-                    font.bold: true
+                Column {
+                    width: 300
+                    spacing: 5
+
+                    Text {
+                        text: "Глава " + modelData.chapter + " - " + modelData.chapterTitle
+                        color: "white"
+                        font.pixelSize: 16
+                        font.bold: true
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Text {
+                        text: "Сцена " + modelData.scene + " - " + modelData.sceneTitle
+                        color: "#a0a0a0"
+                        font.pixelSize: 14
+                    }
                 }
 
-                Text {
-                    text: "Сцена " + modelData.scene + " - " + modelData.sceneTitle
-                    color: "#a0a0a0"
-                    font.pixelSize: 14
+                Button {
+                    id: loadButton
+                    text: "Загрузить"
+                    width: 120
+                    height: 40
+                    onClicked: {
+                        gameEngine.loadGame(index);
+                    }
+                }
+
+                Button {
+                    id: deleteButton
+                    text: "🗑 Удалить"
+                    width: 120
+                    height: 40
+                    onClicked: {
+                        deleteDialog.saveIndex = index;
+                        deleteDialog.visible = true;
+                    }
                 }
             }
+        }
+    }
 
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: gameEngine.loadGame(index)
+    // Диалог подтверждения удаления
+    Rectangle {
+        id: deleteDialog
+        visible: false
+        anchors.centerIn: parent
+        width: 300
+        height: 150
+        color: "#16213e"
+        border.color: "#e94560"
+        border.width: 3
+        radius: 10
+        z: 30
+
+        property int saveIndex: -1
+
+        Column {
+            anchors.centerIn: parent
+            spacing: 15
+
+            Text {
+                text: "Удалить это сохранение?"
+                color: "white"
+                font.pixelSize: 18
+                font.bold: true
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+
+            Row {
+                spacing: 20
+                anchors.horizontalCenter: parent.horizontalCenter
+
+                Button {
+                    text: "Да"
+                    width: 80
+                    onClicked: {
+                        gameEngine.deleteSave(deleteDialog.saveIndex);
+                        deleteDialog.visible = false;
+                    }
+                }
+
+                Button {
+                    text: "Нет"
+                    width: 80
+                    onClicked: deleteDialog.visible = false
+                }
             }
         }
     }
