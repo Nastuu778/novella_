@@ -40,6 +40,7 @@ Item {
                 }
 
                 Slider {
+                    id: volumeSlider // <--- ДОБАВЛЕН ID
                     width: 200
                     from: 0
                     to: 100
@@ -48,7 +49,7 @@ Item {
                 }
 
                 Text {
-                    text: Math.round(slider.value) + "%"
+                    text: Math.round(volumeSlider.value) + "%" // <--- ИСПРАВЛЕНО slider на volumeSlider
                     color: "white"
                     font.pixelSize: 18
                 }

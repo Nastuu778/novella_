@@ -2,7 +2,12 @@
 #define GAMEENGINE_H
 
 #include <QObject>
-#include <QStringList>
+#include <QString>
+#include <QList>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QFile>
+#include <QVariantList>
 
 class GameEngine : public QObject
 {
@@ -14,6 +19,12 @@ class GameEngine : public QObject
     Q_PROPERTY(QString currentDialogue READ currentDialogue NOTIFY currentDialogueChanged)
     Q_PROPERTY(int currentLineIndex READ currentLineIndex NOTIFY currentLineIndexChanged)
     Q_PROPERTY(int totalLines READ totalLines NOTIFY totalLinesChanged)
+    Q_PROPERTY(QString currentChapter READ currentChapter NOTIFY currentChapterChanged)
+    Q_PROPERTY(QString currentScene READ currentScene NOTIFY currentSceneChanged)
+    Q_PROPERTY(bool choiceVisible READ choiceVisible NOTIFY choiceVisibleChanged)
+    Q_PROPERTY(QString choiceOption1 READ choiceOption1 NOTIFY choiceVisibleChanged)
+    Q_PROPERTY(QString choiceOption2 READ choiceOption2 NOTIFY choiceVisibleChanged)
+    Q_PROPERTY(QVariantList savesList READ savesList NOTIFY savesListChanged)
 
 public:
     explicit GameEngine(QObject *parent = nullptr);
@@ -25,16 +36,25 @@ public:
     QString currentDialogue() const { return m_currentDialogue; }
     int currentLineIndex() const { return m_currentLineIndex; }
     int totalLines() const { return m_totalLines; }
+    QString currentChapter() const { return m_currentChapter; }
+    QString currentScene() const { return m_currentScene; }
+    bool choiceVisible() const { return m_choiceVisible; }
+    QString choiceOption1() const { return m_choiceOption1; }
+    QString choiceOption2() const { return m_choiceOption2; }
+    QVariantList savesList() const { return m_savesList; }
 
 public slots:
     void startNewGame();
-    void loadGame();
+    void loadGame(int saveIndex);
     void openSettings();
     void closeSettings();
     void backToMenu();
     void exitGame();
     void setAudioVolume(int volume);
     void nextDialogue();
+    void saveGame();
+    void makeChoice(int optionIndex);
+    void showLoadScreen();
 
 signals:
     void hasSavesChanged();
@@ -44,17 +64,28 @@ signals:
     void currentDialogueChanged();
     void currentLineIndexChanged();
     void totalLinesChanged();
+    void currentChapterChanged();
+    void currentSceneChanged();
+    void choiceVisibleChanged();
+    void savesListChanged();
 
 private:
     bool m_hasSaves = false;
     int m_audioVolume = 50;
-    QString m_gameState = "menu"; // menu, playing, settings
+    QString m_gameState = "menu";
 
-    // Диалоги
     QString m_currentSpeaker = "";
     QString m_currentDialogue = "";
     int m_currentLineIndex = 0;
     int m_totalLines = 0;
+    QString m_currentChapter = "";
+    QString m_currentScene = "";
+
+    bool m_choiceVisible = false;
+    QString m_choiceOption1 = "";
+    QString m_choiceOption2 = "";
+
+    QVariantList m_savesList;
 
     struct DialogueLine
     {
@@ -63,9 +94,31 @@ private:
     };
     QList<DialogueLine> m_dialogueLines;
 
+    struct Scene
+    {
+        int id;
+        QString title;
+        QList<DialogueLine> dialogues;
+    };
+
+    struct Chapter
+    {
+        int id;
+        QString title;
+        QList<Scene> scenes;
+    };
+
+    QList<Chapter> m_chapters;
+    int m_currentChapterIndex = 0;
+    int m_currentSceneIndex = 0;
+    int m_endingChoice = 0;
+
     void checkForSaves();
-    void loadTestDialogue();
+    void loadStoryStructure();
     void updateCurrentDialogue();
+    void loadScene(int sceneIndex, int startLine = 0);
+    void triggerChoice(const QString &opt1, const QString &opt2);
+    void updateSavesList();
 };
 
 #endif // GAMEENGINE_H

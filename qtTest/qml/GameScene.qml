@@ -5,7 +5,7 @@ Item {
     id: gameScene
     visible: false
 
-    // 1. Фон игры (самый нижний слой)
+    // 1. Фон
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
@@ -14,13 +14,104 @@ Item {
         }
     }
 
-    // 2. Игровая сцена (локация)
+    // 2. Информация о главе и сцене
+    Rectangle {
+        id: chapterInfoBox
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.topMargin: 15
+        width: chapterInfoColumn.width + 20
+        height: chapterInfoColumn.height + 20
+        color: "#533483"
+        radius: 5
+
+        Column {
+            id: chapterInfoColumn
+            anchors.centerIn: parent
+            spacing: 5
+
+            Text {
+                text: gameEngine.currentChapter
+                color: "white"
+                font.pixelSize: 16
+                font.bold: true
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+            Text {
+                text: gameEngine.currentScene
+                color: "#e94560"
+                font.pixelSize: 14
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+        }
+    }
+
+    // 3. Кнопка "Меню" (левый верхний угол)
+    Rectangle {
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.margins: 15
+        width: menuBtn.width + 20
+        height: menuBtn.height + 10
+        color: "#e94560"
+        radius: 5
+        z: 10
+
+        Button {
+            id: menuBtn
+            text: "← Меню"
+            anchors.centerIn: parent
+            onClicked: gameEngine.backToMenu()
+
+            background: Rectangle {
+                color: "transparent"
+            }
+            contentItem: Text {
+                text: parent.text
+                color: "white"
+                font.pixelSize: 16
+                font.bold: true
+            }
+        }
+    }
+
+    // 4. Кнопка "Сохранить" (правый верхний угол)
+    Rectangle {
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: 15
+        width: saveBtn.width + 20
+        height: saveBtn.height + 10
+        color: "#4a90e2"
+        radius: 5
+        z: 10
+
+        Button {
+            id: saveBtn
+            text: "💾 Сохранить"
+            anchors.centerIn: parent
+            onClicked: gameEngine.saveGame()
+
+            background: Rectangle {
+                color: "transparent"
+            }
+            contentItem: Text {
+                text: parent.text
+                color: "white"
+                font.pixelSize: 16
+                font.bold: true
+            }
+        }
+    }
+
+    // 5. Игровая сцена (центральная область)
     Rectangle {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: dialogueBox.top
         anchors.margins: 20
+        anchors.topMargin: 80
         color: "#0f3460"
         radius: 10
         border.color: "#533483"
@@ -28,14 +119,14 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: " Локация: Комната\n\nНажмите на диалог, чтобы продолжить..."
+            text: "Локация\n\nНажмите на диалог, чтобы продолжить..."
             color: "#a0a0a0"
             font.pixelSize: 18
             horizontalAlignment: Text.AlignHCenter
         }
     }
 
-    // 3. Диалоговое окно внизу
+    // 6. Диалоговое окно (внизу)
     Rectangle {
         id: dialogueBox
         anchors.left: parent.left
@@ -79,44 +170,54 @@ Item {
         }
     }
 
-    // 4. Индикатор прогресса
+    // 7. Индикатор прогресса
     Text {
         anchors.bottom: dialogueBox.top
         anchors.right: parent.right
         anchors.margins: 10
-        text: gameEngine.currentLineIndex + " / " + gameEngine.totalLines
+        text: (gameEngine.currentLineIndex + 1) + " / " + gameEngine.totalLines
         color: "#533483"
         font.pixelSize: 14
     }
 
-    // 5. Кнопка "Меню" (САМЫЙ ВЕРХНИЙ СЛОЙ - объявлена последней!)
+    // 8. Панель выбора (появляется при CHOICE)
     Rectangle {
-        id: menuButton
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.margins: 15
-        width: menuBtn.width + 20
-        height: menuBtn.height + 10
-        color: "#e94560"
-        radius: 5
-        z: 10  // Принудительно поднимаем наверх
+        id: choicePanel
+        anchors.centerIn: parent
+        width: 400
+        height: 150
+        color: "#16213e"
+        border.color: "#e94560"
+        border.width: 3
+        radius: 10
+        visible: gameEngine.choiceVisible
+        z: 20
 
-        Button {
-            id: menuBtn
-            text: "← Меню"
+        Column {
             anchors.centerIn: parent
-            onClicked: gameEngine.backToMenu()
-            
-            background: Rectangle {
-                color: "transparent"
-            }
-            contentItem: Text {
-                text: parent.text
+            spacing: 15
+            width: parent.width - 40
+
+            Text {
+                text: "Что сделает Мария?"
                 color: "white"
-                font.pixelSize: 16
+                font.pixelSize: 18
                 font.bold: true
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+
+            Button {
+                width: parent.width
+                text: gameEngine.choiceOption1
+                font.pixelSize: 16
+                onClicked: gameEngine.makeChoice(1)
+            }
+
+            Button {
+                width: parent.width
+                text: gameEngine.choiceOption2
+                font.pixelSize: 16
+                onClicked: gameEngine.makeChoice(2)
             }
         }
     }

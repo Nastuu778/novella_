@@ -1,7 +1,7 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
-#include "src/gameengine.h"
+#include "src/gameengine.h" // <--- ИЗМЕНЕНО ОБРАТНО НА src/gameengine.h
 
 int main(int argc, char *argv[])
 {
@@ -9,15 +9,15 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
 
-    // Создаем GameEngine и делаем его доступным в QML
-    GameEngine gameEngine;
-    engine.rootContext()->setContextProperty("gameEngine", &gameEngine);
+    // Создаем GameEngine в куче, чтобы он жил весь цикл программы
+    GameEngine *gameEngine = new GameEngine();
+    engine.rootContext()->setContextProperty("gameEngine", gameEngine);
 
     const QUrl url(QStringLiteral("qrc:/main.qml"));
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreated, &app, [url](QObject *obj, const QUrl &objUrl)
                      {
         if (!obj && url == objUrl)
-            QGuiApplication::exit(-1); }, Qt::QueuedConnection);
+            QCoreApplication::exit(-1); }, Qt::QueuedConnection);
 
     engine.load(url);
 

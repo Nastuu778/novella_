@@ -26,4 +26,10 @@ Window {
         anchors.fill: parent
         visible: gameEngine.gameState === "settings"
     }
+
+    LoadScreen {
+        id: loadScreen
+        anchors.fill: parent
+        visible: gameEngine.gameState === "load"
+    }
 }
