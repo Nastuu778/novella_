@@ -26,6 +26,13 @@ class GameEngine : public QObject
     Q_PROPERTY(QString choiceOption2 READ choiceOption2 NOTIFY choiceVisibleChanged)
     Q_PROPERTY(QString choiceQuestion READ choiceQuestion NOTIFY choiceVisibleChanged)
     Q_PROPERTY(QVariantList savesList READ savesList NOTIFY savesListChanged)
+    Q_PROPERTY(QString currentBackground READ currentBackground NOTIFY currentBackgroundChanged)
+    Q_PROPERTY(bool isMiniGameActive READ isMiniGameActive NOTIFY isMiniGameActiveChanged)
+    Q_PROPERTY(QString miniGameItem READ miniGameItem NOTIFY miniGameItemChanged)
+    Q_PROPERTY(int itemX READ itemX NOTIFY miniGameItemChanged)
+    Q_PROPERTY(int itemY READ itemY NOTIFY miniGameItemChanged)
+    Q_PROPERTY(int itemWidth READ itemWidth NOTIFY miniGameItemChanged)
+    Q_PROPERTY(int itemHeight READ itemHeight NOTIFY miniGameItemChanged)
 
 public:
     explicit GameEngine(QObject *parent = nullptr);
@@ -44,6 +51,13 @@ public:
     QString choiceOption2() const { return m_choiceOption2; }
     QString choiceQuestion() const { return m_choiceQuestion; }
     QVariantList savesList() const { return m_savesList; }
+    QString currentBackground() const { return m_currentBackground; }
+    bool isMiniGameActive() const { return m_isMiniGameActive; }
+    QString miniGameItem() const { return m_miniGameItem; }
+    int itemX() const { return m_itemX; }
+    int itemY() const { return m_itemY; }
+    int itemWidth() const { return m_itemWidth; }
+    int itemHeight() const { return m_itemHeight; }
 
 public slots:
     void startNewGame();
@@ -58,6 +72,7 @@ public slots:
     void makeChoice(int optionIndex);
     void showLoadScreen();
     void deleteSave(int saveIndex);
+    void finishMiniGame();
 
 signals:
     void hasSavesChanged();
@@ -71,6 +86,9 @@ signals:
     void currentSceneChanged();
     void choiceVisibleChanged();
     void savesListChanged();
+    void currentBackgroundChanged();
+    void isMiniGameActiveChanged();
+    void miniGameItemChanged();
 
 private:
     bool m_hasSaves = false;
@@ -116,6 +134,8 @@ private:
     int m_currentChapterIndex = 0;
     int m_currentSceneIndex = 0;
     int m_endingChoice = 0;
+    QString m_currentBackground = "";
+    void updateBackground();
 
     void checkForSaves();
     void loadStoryStructure();
@@ -123,6 +143,15 @@ private:
     void loadScene(int sceneIndex, int startLine = 0);
     void triggerChoice(const QString &opt1, const QString &opt2);
     void updateSavesList();
+
+    bool m_isMiniGameActive = false;
+    QString m_miniGameItem = "";
+    int m_itemX = 0;
+    int m_itemY = 0;
+    int m_itemWidth = 200;
+    int m_itemHeight = 200;
+
+    void setupMiniGame(const QString &type);
 };
 
 #endif // GAMEENGINE_H

@@ -24,6 +24,7 @@ Item {
         height: chapterInfoColumn.height + 20
         color: "#533483"
         radius: 5
+        z: 10
 
         Column {
             id: chapterInfoColumn
@@ -104,26 +105,13 @@ Item {
         }
     }
 
-    // 5. Игровая сцена (центральная область)
-    Rectangle {
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: dialogueBox.top
-        anchors.margins: 20
-        anchors.topMargin: 80
-        color: "#0f3460"
-        radius: 10
-        border.color: "#533483"
-        border.width: 2
-
-        Text {
-            anchors.centerIn: parent
-            text: "Локация\n\nНажмите на диалог, чтобы продолжить..."
-            color: "#a0a0a0"
-            font.pixelSize: 18
-            horizontalAlignment: Text.AlignHCenter
-        }
+    // 5. Фоновое изображение сцены
+    Image {
+        id: backgroundImage
+        anchors.fill: parent
+        source: gameEngine.currentBackground
+        fillMode: Image.PreserveAspectCrop
+        z: 0
     }
 
     // 6. Диалоговое окно (внизу)
@@ -138,6 +126,7 @@ Item {
         radius: 10
         border.color: "#e94560"
         border.width: 3
+        z: 10
 
         Column {
             anchors.fill: parent
@@ -165,7 +154,11 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            onClicked: gameEngine.nextDialogue()
+            onClicked: {
+                if (!gameEngine.isMiniGameActive) {  // <-- ДОБАВИТЬ ЭТУ ПРОВЕРКУ
+                    gameEngine.nextDialogue();
+                }
+            }
             cursorShape: Qt.PointingHandCursor
         }
     }
@@ -223,5 +216,10 @@ Item {
                 onClicked: gameEngine.makeChoice(2)
             }
         }
+    }
+
+        // Мини-игра (кликабельный предмет)
+    MiniGameItem {
+        id: miniGameLayer
     }
 }

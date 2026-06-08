@@ -245,6 +245,8 @@ void GameEngine::loadScene(int sceneIndex, int startLine)
             m_currentLineIndex = startLine;
             m_totalLines = m_dialogueLines.size();
 
+            updateBackground();
+
             emit currentChapterChanged();
             emit currentSceneChanged();
             emit totalLinesChanged();
@@ -255,8 +257,159 @@ void GameEngine::loadScene(int sceneIndex, int startLine)
     }
 }
 
+void GameEngine::updateBackground()
+{
+    QString newBackground = "";
+
+    // Проверяем мини-игры (у них свои фоны)
+    if (m_currentLineIndex < m_dialogueLines.size())
+    {
+        QString text = m_dialogueLines[m_currentLineIndex].text;
+        if (text == "MINIGAME:click_cat")
+        {
+            newBackground = "qrc:/assets/backgrounds/mg_click_cat.png";
+        }
+        else if (text == "MINIGAME:choose_food")
+        {
+            newBackground = "qrc:/assets/backgrounds/mg_choose_food.png";
+        }
+        else if (text == "MINIGAME:take_rubber")
+        {
+            newBackground = "qrc:/assets/backgrounds/mg_take_rubber.png";
+        }
+    }
+
+    // Если не мини-игра, определяем по главе/сцене
+    if (newBackground.isEmpty())
+    {
+        if (m_currentChapterIndex == 0) // Глава 1
+        {
+            newBackground = "qrc:/assets/backgrounds/bg_rain.png";
+        }
+        else if (m_currentChapterIndex == 1) // Глава 2
+        {
+            if (m_currentSceneIndex == 0) // Сцена 2.1
+            {
+                newBackground = "qrc:/assets/backgrounds/bg_rain.png";
+            }
+            else // Сцена 2.2
+            {
+                newBackground = "qrc:/assets/backgrounds/bg_room.png";
+            }
+        }
+        else if (m_currentChapterIndex == 2) // Глава 3
+        {
+            if (m_currentSceneIndex == 0) // Сцена 3.1
+            {
+                newBackground = "qrc:/assets/backgrounds/bg_room.png";
+            }
+            else if (m_currentSceneIndex == 1) // Сцена 3.2
+            {
+                // Ищем строку "Войдя в портал"
+                bool foundPortal = false;
+                for (int i = 0; i < m_dialogueLines.size(); i++)
+                {
+                    if (m_dialogueLines[i].text.contains("Войдя в портал"))
+                    {
+                        if (m_currentLineIndex >= i)
+                        {
+                            foundPortal = true;
+                        }
+                        break;
+                    }
+                }
+                newBackground = foundPortal ? "qrc:/assets/backgrounds/bg_park.png" : "qrc:/assets/backgrounds/bg_room.png";
+            }
+            else // Сцена 3.3
+            {
+                newBackground = "qrc:/assets/backgrounds/bg_park.png";
+            }
+        }
+        else if (m_currentChapterIndex == 3) // Глава 4
+        {
+            // Ищем строку "пока она не увидела"
+            bool foundEndingLine = false;
+            for (int i = 0; i < m_dialogueLines.size(); i++)
+            {
+                if (m_dialogueLines[i].text.contains("пока она не увидела"))
+                {
+                    // Проверяем, прошли ли мы эту строку
+                    if (m_currentLineIndex > i)
+                    {
+                        foundEndingLine = true;
+                    }
+                    break;
+                }
+            }
+
+            if (foundEndingLine)
+            {
+                // После строки "пока она не увидела" — фон выбора
+                if (m_endingChoice == 1)
+                {
+                    newBackground = "qrc:/assets/backgrounds/bg_star.png";
+                }
+                else if (m_endingChoice == 2)
+                {
+                    newBackground = "qrc:/assets/backgrounds/bg_constellation.png";
+                }
+                else
+                {
+                    newBackground = "qrc:/assets/backgrounds/bg_room_night.png";
+                }
+            }
+            else
+            {
+                // До строки "пока она не увидела" включительно — ночная комната
+                newBackground = "qrc:/assets/backgrounds/bg_room_night.png";
+            }
+        }
+    }
+
+    // Обновляем, если фон изменился
+    if (m_currentBackground != newBackground)
+    {
+        m_currentBackground = newBackground;
+        emit currentBackgroundChanged();
+    }
+}
+
+void GameEngine::setupMiniGame(const QString &type)
+{
+    m_isMiniGameActive = true;
+
+    if (type == "click_cat")
+    {
+        m_miniGameItem = "qrc:/assets/minigames/item_cat.png";
+        m_itemX = 0;      // По центру по горизонтали
+        m_itemY = 0;      // По центру по вертикали
+        m_itemWidth = -1; // Исходный размер
+        m_itemHeight = -1;
+    }
+    else if (type == "choose_food")
+    {
+        m_miniGameItem = "qrc:/assets/minigames/item_can.png";
+        m_itemX = 0;
+        m_itemY = -200; // Поднять на 200 пикселей выше
+        m_itemWidth = -1;
+        m_itemHeight = -1;
+    }
+    else if (type == "take_rubber")
+    {
+        m_miniGameItem = "qrc:/assets/minigames/item_rubber.png";
+        m_itemX = 0;
+        m_itemY = 0;
+        m_itemWidth = -1;
+        m_itemHeight = -1;
+    }
+    emit isMiniGameActiveChanged();
+    emit miniGameItemChanged();
+}
+
 void GameEngine::updateCurrentDialogue()
 {
+    updateBackground();
+
     if (m_currentLineIndex >= 0 && m_currentLineIndex < m_dialogueLines.size())
     {
         QString text = m_dialogueLines[m_currentLineIndex].text;
@@ -293,10 +446,14 @@ void GameEngine::updateCurrentDialogue()
 
         if (text.startsWith("MINIGAME:"))
         {
-            m_currentSpeaker = "🎮 МИНИ-ИГРА";
-            m_currentDialogue = "Здесь будет мини-игра. Нажмите в любом месте чтобы продолжить...";
+            m_currentSpeaker = "МИНИ-ИГРА";
+            m_currentDialogue = "Нажмите на предмет, чтобы продолжить...";
             emit currentSpeakerChanged();
             emit currentDialogueChanged();
+
+            // Запускаем мини-игру
+            QString type = text.mid(9); // Часть после "MINIGAME:"
+            setupMiniGame(type);
             return;
         }
 
@@ -353,6 +510,18 @@ void GameEngine::makeChoice(int optionIndex)
         m_currentLineIndex++;
         updateCurrentDialogue();
     }
+}
+
+void GameEngine::finishMiniGame()
+{
+    m_isMiniGameActive = false;
+    emit isMiniGameActiveChanged();
+
+    qDebug() << "Мини-игра завершена!";
+
+    // Переходим к следующему диалогу
+    m_currentLineIndex++;
+    updateCurrentDialogue();
 }
 
 void GameEngine::startNewGame()
@@ -459,18 +628,6 @@ void GameEngine::setAudioVolume(int volume)
 
 void GameEngine::nextDialogue()
 {
-    // Если сейчас мини-игра - просто пропускаем её
-    if (m_currentLineIndex < m_dialogueLines.size())
-    {
-        QString currentText = m_dialogueLines[m_currentLineIndex].text;
-        if (currentText.startsWith("MINIGAME:"))
-        {
-            qDebug() << "Мини-игра пройдена:" << currentText;
-            m_currentLineIndex++;
-            updateCurrentDialogue();
-            return;
-        }
-    }
 
     // Если висит выбор - НЕЛЬЗЯ продолжить без выбора!
     if (m_choiceVisible)
