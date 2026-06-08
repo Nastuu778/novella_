@@ -1,5 +1,7 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
+  // Фоновая музыка
+import QtMultimedia 5.15
 
 Item {
     id: gameScene
@@ -114,6 +116,10 @@ Item {
         z: 0
     }
 
+    CharacterSprite {
+        id: characterSprite
+    }
+
     // 6. Диалоговое окно (внизу)
     Rectangle {
         id: dialogueBox
@@ -221,5 +227,28 @@ Item {
         // Мини-игра (кликабельный предмет)
     MiniGameItem {
         id: miniGameLayer
+    }
+    
+        // Фоновая музыка
+    Audio {
+        id: backgroundMusic
+        source: "qrc:/assets/audio/background_music.mp3"
+        loops: Audio.Infinite
+        volume: 0.5
+        autoPlay: true
+        
+        onStatusChanged: {
+            console.log("Audio status:", status);
+            if (status === Audio.Ready) {
+                console.log("Music loaded! Playing...");
+                play();
+            } else if (status === Audio.Error) {
+                console.log("ERROR loading music:", errorString);
+            }
+        }
+        
+        onError: {
+            console.log("Audio error:", errorString);
+        }
     }
 }

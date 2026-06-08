@@ -374,6 +374,144 @@ void GameEngine::updateBackground()
     }
 }
 
+void GameEngine::updateCharacter()
+{
+    QString newCharacter = "";
+
+    if (m_currentLineIndex >= 0 && m_currentLineIndex < m_dialogueLines.size())
+    {
+        QString speaker = m_dialogueLines[m_currentLineIndex].speaker;
+        QString text = m_dialogueLines[m_currentLineIndex].text;
+
+        // Не показываем персонажа для рассказчика и системы
+        if (speaker == "Рассказчик" || speaker == "СИСТЕМА" || speaker == "МИНИ-ИГРА")
+        {
+            newCharacter = "";
+        }
+        else if (speaker == "Светящийся кот")
+        {
+            // Для светящегося кота используем chernysh_glow.png
+            newCharacter = "qrc:/assets/characters/chernysh_glow.png";
+        }
+        else
+        {
+            // Определяем эмоцию и подставляем спрайт
+            QString emotion = analyzeEmotion(speaker, text);
+
+            // Формируем путь к файлу
+            if (speaker == "Мария")
+            {
+                newCharacter = "qrc:/assets/characters/maria_" + emotion + ".png";
+            }
+            else if (speaker == "Черныш")
+            {
+                newCharacter = "qrc:/assets/characters/chernysh_" + emotion + ".png";
+            }
+        }
+    }
+
+    if (m_currentCharacter != newCharacter)
+    {
+        m_currentCharacter = newCharacter;
+        emit currentCharacterChanged();
+    }
+}
+
+QString GameEngine::analyzeEmotion(const QString &speaker, const QString &text)
+{
+    QString lowerText = text.toLower();
+
+    // === ЭМОЦИИ МАРИИ ===
+    if (speaker == "Мария")
+    {
+        // Восторг (самые сильные эмоции)
+        if (lowerText.contains("восторг") ||
+            lowerText.contains("ничего себе") ||
+            lowerText.contains("ого") ||
+            lowerText.contains("невероятно") ||
+            lowerText.contains("волшебн") ||
+            lowerText.contains("чудо") ||
+            lowerText.contains("черныш?!"))
+        {
+            return "excited";
+        }
+
+        // Грусть
+        if (lowerText.contains("грустн") ||
+            lowerText.contains("плач") ||
+            lowerText.contains("слез") ||
+            lowerText.contains("печаль") ||
+            lowerText.contains("тоск") ||
+            lowerText.contains("скучн") ||
+            lowerText.contains("серый") ||
+            lowerText.contains("потухл") ||
+            lowerText.contains("бледн") ||
+            lowerText.contains("не светит") ||
+            lowerText.contains("точно не") ||
+            lowerText.contains("неудачн") ||
+            lowerText.contains("пару лет"))
+        {
+            return "sad";
+        }
+
+        // Радость
+        if (lowerText.contains("радост") ||
+            lowerText.contains("счаст") ||
+            lowerText.contains("улыб") ||
+            lowerText.contains("смех") ||
+            lowerText.contains("вхах") ||
+            lowerText.contains("вхвх") ||
+            lowerText.contains("весел") ||
+            lowerText.contains("милый") ||
+            lowerText.contains("миленьк") ||
+            lowerText.contains("красив") ||
+            lowerText.contains("красавчик") ||
+            lowerText.contains("прости") ||
+            lowerText.contains("давай") ||
+            lowerText.contains("круто") ||
+            lowerText.contains("да!"))
+        {
+            return "happy";
+        }
+
+        // По умолчанию - обычная
+        return "normal";
+    }
+
+    // === ЭМОЦИИ КОТА ===
+    if (speaker == "Черныш")
+    {
+        // Злость
+        if (lowerText.contains("в следующий раз") ||
+            lowerText.contains("разбудил") ||
+            lowerText.contains("чертов") ||
+            lowerText.contains("ужас") ||
+            lowerText.contains("шок") ||
+            lowerText.contains("пинаете") ||
+            lowerText.contains("что тут смешного") ||
+            lowerText.contains("насмешка"))
+        {
+            return "angry";
+        }
+
+        // Радость
+        if (lowerText.contains("спасибо") ||
+            lowerText.contains("восторг") ||
+            lowerText.contains("отлично") ||
+            lowerText.contains("хорошо") ||
+            lowerText.contains("рад") ||
+            lowerText.contains("довол"))
+        {
+            return "happy";
+        }
+
+        // По умолчанию - обычный
+        return "normal";
+    }
+
+    return "normal";
+}
+
 void GameEngine::setupMiniGame(const QString &type)
 {
     m_isMiniGameActive = true;
@@ -409,6 +547,7 @@ void GameEngine::setupMiniGame(const QString &type)
 void GameEngine::updateCurrentDialogue()
 {
     updateBackground();
+    updateCharacter();
 
     if (m_currentLineIndex >= 0 && m_currentLineIndex < m_dialogueLines.size())
     {

@@ -27,6 +27,7 @@ class GameEngine : public QObject
     Q_PROPERTY(QString choiceQuestion READ choiceQuestion NOTIFY choiceVisibleChanged)
     Q_PROPERTY(QVariantList savesList READ savesList NOTIFY savesListChanged)
     Q_PROPERTY(QString currentBackground READ currentBackground NOTIFY currentBackgroundChanged)
+    Q_PROPERTY(QString currentCharacter READ currentCharacter NOTIFY currentCharacterChanged)
     Q_PROPERTY(bool isMiniGameActive READ isMiniGameActive NOTIFY isMiniGameActiveChanged)
     Q_PROPERTY(QString miniGameItem READ miniGameItem NOTIFY miniGameItemChanged)
     Q_PROPERTY(int itemX READ itemX NOTIFY miniGameItemChanged)
@@ -52,6 +53,7 @@ public:
     QString choiceQuestion() const { return m_choiceQuestion; }
     QVariantList savesList() const { return m_savesList; }
     QString currentBackground() const { return m_currentBackground; }
+    QString currentCharacter() const { return m_currentCharacter; }
     bool isMiniGameActive() const { return m_isMiniGameActive; }
     QString miniGameItem() const { return m_miniGameItem; }
     int itemX() const { return m_itemX; }
@@ -87,6 +89,7 @@ signals:
     void choiceVisibleChanged();
     void savesListChanged();
     void currentBackgroundChanged();
+    void currentCharacterChanged();
     void isMiniGameActiveChanged();
     void miniGameItemChanged();
 
@@ -135,6 +138,9 @@ private:
     int m_currentSceneIndex = 0;
     int m_endingChoice = 0;
     QString m_currentBackground = "";
+    QString m_currentCharacter = "";
+    void updateCharacter();
+    QString analyzeEmotion(const QString &speaker, const QString &text);
     void updateBackground();
 
     void checkForSaves();

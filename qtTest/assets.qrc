@@ -6,7 +6,8 @@
         <file alias="SettingsView.qml">qml/SettingsView.qml</file>
         <file alias="GameScene.qml">qml/GameScene.qml</file>
         <file alias="LoadScreen.qml">qml/LoadScreen.qml</file>
-        <file alias="MiniGameItem.qml">qml/MiniGameItem.qml</file>  <!-- ДОБАВИТЬ ЭТУ СТРОКУ -->
+        <file alias="MiniGameItem.qml">qml/MiniGameItem.qml</file>
+        <file alias="CharacterSprite.qml">qml/CharacterSprite.qml</file>
         
         <!-- Фоны сцен -->
         <file alias="assets/backgrounds/bg_rain.png">assets/backgrounds/bg_rain.png</file>
@@ -25,5 +26,17 @@
         <file alias="assets/minigames/item_cat.png">assets/minigames/item_cat.png</file>
         <file alias="assets/minigames/item_can.png">assets/minigames/item_can.png</file>
         <file alias="assets/minigames/item_rubber.png">assets/minigames/item_rubber.png</file>
+        
+        <!-- Персонажи -->
+        <file alias="assets/characters/maria_normal.png">assets/characters/maria_normal.png</file>
+        <file alias="assets/characters/maria_happy.png">assets/characters/maria_happy.png</file>
+        <file alias="assets/characters/maria_sad.png">assets/characters/maria_sad.png</file>
+        <file alias="assets/characters/maria_excited.png">assets/characters/maria_excited.png</file>
+        <file alias="assets/characters/chernysh_normal.png">assets/characters/chernysh_normal.png</file>
+        <file alias="assets/characters/chernysh_happy.png">assets/characters/chernysh_happy.png</file>
+        <file alias="assets/characters/chernysh_angry.png">assets/characters/chernysh_angry.png</file>
+
+        <!-- Музыка -->
+        <file alias="assets/audio/background_music.mp3">assets/audio/background_music.mp3</file>
     </qresource>
 </RCC>
